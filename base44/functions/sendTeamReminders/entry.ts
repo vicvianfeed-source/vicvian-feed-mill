@@ -1,5 +1,14 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
+// Escape untrusted text so it can only ever render as text inside the HTML email body.
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -12,7 +21,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const target = body.target || 'all'; // 'all' | 'managers' | 'operators'
     const rawMessage = typeof body.custom_message === 'string' ? body.custom_message : '';
-    const customMessage = rawMessage.replace(/<[^>]*>/g, '').slice(0, 500);
+    const customMessage = escapeHtml(rawMessage.slice(0, 500));
 
     const users = await base44.asServiceRole.entities.User.list();
 
@@ -27,7 +36,7 @@ Deno.serve(async (req) => {
       if (target === 'operators' && isManager) continue;
 
       const roleBody = isManager ? managerBody : operatorBody;
-      const firstName = (u.full_name || '').split(' ')[0] || 'there';
+      const firstName = escapeHtml((u.full_name || '').split(' ')[0] || 'there');
       await base44.asServiceRole.integrations.Core.SendEmail({
         from_name: 'AgroMill Team Assistant',
         to: u.email,

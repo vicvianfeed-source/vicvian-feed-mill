@@ -139,7 +139,7 @@ Be extremely detailed, specific, and actionable. Use actual numbers from the dat
 
 Format the output as clean Markdown with proper headers (##, ###), bullet points, tables where appropriate, and bold text for emphasis.`;
 
-    const result = await base44.integrations.Core.InvokeLLM({
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt,
       add_context_from_internet: true,
       model: "gemini_3_flash",
