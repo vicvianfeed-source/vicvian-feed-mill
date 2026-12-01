@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Outlet, NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { normalizeRole } from "@/lib/permissions";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -9,28 +9,53 @@ import AccountSettings from "@/components/AccountSettings";
 import PageTransition from "@/components/PageTransition";
 import PullToRefresh from "@/components/PullToRefresh";
 import {
-    LayoutDashboard, ShoppingCart, Wheat, Factory, Tractor, PackagePlus,
-    Receipt, Boxes, Package, Tags, BarChart3, ScrollText, Users, LogOut, Menu, X, Bot, ClipboardList, FileText, Contact,
-  } from "lucide-react";
+  LayoutDashboard, ShoppingCart, Wheat, Factory, Tractor, PackagePlus,
+  Receipt, Boxes, Package, Tags, BarChart3, ScrollText, Users, Bot,
+  ClipboardList, FileText, Contact, LogOut, Fish,
+} from "lucide-react";
+
+const ALL = ["admin", "manager", "operator"];
+const MGMT = ["admin", "manager"];
 
 const NAV = [
-  { label: "Dashboard", path: "/", icon: LayoutDashboard, roles: ["admin", "manager", "operator"] },
-  { label: "Sales", path: "/sales", icon: ShoppingCart, roles: ["admin", "manager", "operator"] },
-  { label: "Services", path: "/services", icon: Wheat, roles: ["admin", "manager", "operator"] },
-  { label: "Production", path: "/production", icon: Factory, roles: ["admin", "manager", "operator"] },
-  { label: "Rentals", path: "/rentals", icon: Tractor, roles: ["admin", "manager", "operator"] },
-  { label: "Purchases", path: "/purchases", icon: PackagePlus, roles: ["admin", "manager", "operator"] },
-  { label: "Expenses", path: "/expenses", icon: Receipt, roles: ["admin", "manager", "operator"] },
-  { label: "Inventory", path: "/inventory", icon: Boxes, roles: ["admin", "manager", "operator"] },
-  { label: "Products", path: "/products", icon: Package, roles: ["admin", "manager"] },
-  { label: "Pricing", path: "/pricing", icon: Tags, roles: ["admin", "manager"] },
-  { label: "Reports", path: "/reports", icon: BarChart3, roles: ["admin", "manager"] },
-  { label: "Orders", path: "/orders", icon: ClipboardList, roles: ["admin", "manager"] },
-  { label: "CRM", path: "/crm", icon: Contact, roles: ["admin", "manager"] },
-  { label: "Business Plan", path: "/business-plan", icon: FileText, roles: ["admin", "manager"], emails: ["vicvianfeed@gmail.com", "contactarkbridge@gmail.com"] },
-  { label: "Audit Log", path: "/audit", icon: ScrollText, roles: ["admin"] },
-  { label: "Team", path: "/team", icon: Users, roles: ["admin"] },
-  { label: "Assistant", path: "/assistant", icon: Bot, roles: ["admin", "manager", "operator"] },
+  {
+    group: "Record",
+    items: [
+      { label: "Dashboard", path: "/", icon: LayoutDashboard, roles: ALL },
+      { label: "Sales", path: "/sales", icon: ShoppingCart, roles: ALL },
+      { label: "Milling services", path: "/services", icon: Wheat, roles: ALL },
+      { label: "Production", path: "/production", icon: Factory, roles: ALL },
+      { label: "Rentals", path: "/rentals", icon: Tractor, roles: ALL },
+      { label: "Purchases", path: "/purchases", icon: PackagePlus, roles: ALL },
+      { label: "Expenses", path: "/expenses", icon: Receipt, roles: ALL },
+    ],
+  },
+  {
+    group: "Manage",
+    items: [
+      { label: "Inventory", path: "/inventory", icon: Boxes, roles: ALL },
+      { label: "Products & pricing", path: "/products", icon: Package, roles: MGMT },
+      { label: "Pricing", path: "/pricing", icon: Tags, roles: MGMT },
+      { label: "Reports", path: "/reports", icon: BarChart3, roles: MGMT },
+      { label: "Orders", path: "/orders", icon: ClipboardList, roles: MGMT },
+      { label: "CRM", path: "/crm", icon: Contact, roles: MGMT },
+      {
+        label: "Business plan",
+        path: "/business-plan",
+        icon: FileText,
+        roles: MGMT,
+        emails: ["vicvianfeed@gmail.com", "contactarkbridge@gmail.com"],
+      },
+      { label: "Assistant", path: "/assistant", icon: Bot, roles: ALL },
+    ],
+  },
+  {
+    group: "Admin",
+    items: [
+      { label: "Team", path: "/team", icon: Users, roles: ["admin"] },
+      { label: "Audit log", path: "/audit", icon: ScrollText, roles: ["admin"] },
+    ],
+  },
 ];
 
 export default function Layout() {
@@ -50,71 +75,82 @@ export default function Layout() {
   }
 
   const role = normalizeRole(user.role);
-  const items = NAV.filter((n) => n.roles.includes(role) && (!n.emails || n.emails.includes(user.email)));
+  const groups = NAV.map((g) => ({
+    ...g,
+    items: g.items.filter(
+      (n) => n.roles.includes(role) && (!n.emails || n.emails.includes(user.email))
+    ),
+  })).filter((g) => g.items.length > 0);
+  const initial = (user.full_name || user.email || "?").charAt(0).toUpperCase();
 
-  const sidebar = (
-    <div className="flex flex-col h-full bg-[#1A1F2E] text-slate-300">
-      <div className="px-5 py-6 border-b border-white/10">
-        <h1 className="text-lg font-bold text-white tracking-tight">Vicvian IMS</h1>
-        <p className="text-xs text-slate-400 mt-0.5">Feed · Fish · Rentals</p>
-      </div>
-      <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-0.5">
-        {items.map((item) => (
-          <NavLink key={item.path} to={item.path} end={item.path === "/"} onClick={() => setOpen(false)}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                isActive ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"
-              }`
-            }>
-            <item.icon className="w-4 h-4" />
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
-      <div className="px-4 py-4 border-t border-white/10">
-        <p className="text-sm text-white font-medium truncate">{user.full_name || user.email}</p>
-        <p className="text-xs text-slate-400 capitalize">{role}</p>
-        <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
-          <button onClick={() => base44.auth.logout()}
-            className="flex items-center gap-2 text-xs text-slate-400 hover:text-white transition-colors">
-            <LogOut className="w-3.5 h-3.5" /> Sign out
+  return (
+    <div className="shell">
+      <aside className={`sidebar ${open ? "open" : ""}`} aria-label="Main navigation">
+        <div className="brand">
+          <span className="brand-mark">
+            <Fish className="w-5 h-5" aria-hidden="true" />
+          </span>
+          <div>
+            <strong>Vicvian IMS</strong>
+            <span>Feed mill · Fish farm · Rentals</span>
+          </div>
+        </div>
+
+        <nav className="flex-1 px-2.5 py-1">
+          {groups.map((g) => (
+            <div key={g.group} className="nav-group">
+              <div className="nav-group-label">{g.group}</div>
+              {g.items.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.path === "/"}
+                  onClick={() => setOpen(false)}
+                  className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+                >
+                  <item.icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        <div className="sidebar-user">
+          <div className="user-chip">
+            <span className="avatar">{initial}</span>
+            <span className="min-w-0">
+              <strong>{user.full_name || user.email}</strong>
+              <small className="capitalize">{role}</small>
+            </span>
+          </div>
+          <button
+            onClick={() => base44.auth.logout()}
+            aria-label="Sign out"
+            title="Sign out"
+            className="icon-btn text-white/70 hover:text-white hover:bg-white/10"
+          >
+            <LogOut className="w-4 h-4" />
           </button>
+        </div>
+        <div className="px-3 pb-3 flex items-center justify-between gap-2 flex-wrap">
           <AccountSettings user={user} />
           <ThemeToggle />
         </div>
-      </div>
-    </div>
-  );
+      </aside>
 
-  return (
-    <div className="min-h-screen bg-[#F8FAFC] relative">
-      <div
-        className="fixed inset-0 z-0 bg-cover bg-center pointer-events-none"
-        style={{ backgroundImage: "url('https://media.base44.com/images/public/6a47e78a9afaebf80383e337/6e7005f6a_generated_image.png')" }}
-      />
-      <div className="fixed inset-0 z-0 pointer-events-none bg-[#F8FAFC]/85 dark:bg-[#12161F]/90" />
-      <aside className="hidden md:block fixed inset-y-0 left-0 w-60 z-30">{sidebar}</aside>
-      {open && (
-        <div className="md:hidden fixed inset-0 z-40">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-60">{sidebar}</aside>
-        </div>
-      )}
-      <MobileTopbar />
-      <button onClick={() => setOpen(!open)}
-        className="md:hidden fixed top-3 right-4 z-40 w-9 h-9 flex items-center justify-center rounded-lg bg-[#1A1F2E] text-white"
-        style={{ top: "calc(env(safe-area-inset-top) + 0.6rem)" }}
-        aria-label="Menu">
-        {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-      </button>
-      <main className="md:pl-60 relative z-10 pb-20 md:pb-0">
-        <PullToRefresh>
-          <div className="max-w-6xl mx-auto px-4 md:px-8 py-6 md:py-8">
+      {open && <div className="scrim md:hidden" onClick={() => setOpen(false)} />}
+
+      <div className="main">
+        <MobileTopbar onMenu={() => setOpen(true)} />
+        <main className="content">
+          <PullToRefresh>
             <PageTransition context={{ user, role }} />
-          </div>
-        </PullToRefresh>
-      </main>
-      <BottomTabBar />
+          </PullToRefresh>
+        </main>
+      </div>
+
+      <BottomTabBar onMore={() => setOpen(true)} />
     </div>
   );
 }

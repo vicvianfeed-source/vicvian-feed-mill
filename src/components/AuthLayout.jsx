@@ -1,22 +1,30 @@
 import React from "react";
+import { Fish } from "lucide-react";
 
 export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary mb-4">
-            <Icon className="w-7 h-7 text-primary-foreground" aria-hidden="true" />
+    <div className="auth-bg">
+      <div className="w-full max-w-[420px]">
+        <div className="auth-card">
+          <div className="flex items-center gap-2.5 mb-5">
+            <span className="w-10 h-10 rounded-[10px] bg-grain text-pond grid place-items-center shrink-0">
+              <Fish className="w-6 h-6" aria-hidden="true" />
+            </span>
+            <div>
+              <strong className="block text-base text-foreground">Vicvian IMS</strong>
+              <span className="block text-xs text-muted-foreground">Feed mill · Fish farm · Rentals</span>
+            </div>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">{title}</h1>
-          {subtitle && <p className="text-muted-foreground mt-2">{subtitle}</p>}
+
+          <div className="w-11 h-11 rounded-xl bg-secondary grid place-items-center mb-4">
+            <Icon className="w-5 h-5 text-primary" aria-hidden="true" />
+          </div>
+          <h1 className="text-[22px] font-bold tracking-tight text-foreground">{title}</h1>
+          {subtitle && <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>}
+          <div className="mt-5">{children}</div>
         </div>
-        <div className="bg-card rounded-2xl shadow-sm border border-border p-8">
-          {children}
-        </div>
-        {footer && (
-          <p className="text-center text-sm text-muted-foreground mt-6">{footer}</p>
-        )}
+
+        {footer && <p className="text-center text-sm text-muted-foreground mt-5">{footer}</p>}
       </div>
     </div>
   );

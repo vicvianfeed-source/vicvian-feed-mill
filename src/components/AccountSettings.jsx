@@ -19,7 +19,7 @@ export default function AccountSettings({ user }) {
   return (
     <>
       <button onClick={() => setOpen(true)}
-        className="flex items-center gap-2 text-xs text-slate-400 hover:text-white transition-colors">
+        className="flex items-center gap-2 text-xs text-white/70 hover:text-white transition-colors">
         <Settings className="w-3.5 h-3.5" /> Account
       </button>
       <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setStatus(null); }}>

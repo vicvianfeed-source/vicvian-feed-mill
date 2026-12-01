@@ -1,41 +1,41 @@
 import React from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { useLocation } from "react-router-dom";
+import { Menu } from "lucide-react";
 
 const TITLES = {
-  "/sales": "Sales", "/services": "Services", "/expenses": "Expenses",
-  "/production": "Production", "/rentals": "Rentals", "/purchases": "Purchases",
-  "/inventory": "Inventory", "/products": "Products", "/pricing": "Pricing",
-  "/reports": "Reports", "/audit": "Audit Log", "/team": "Team", "/assistant": "Assistant",
+  "/": "Dashboard",
+  "/sales": "Sales",
+  "/services": "Milling services",
+  "/production": "Production",
+  "/rentals": "Rentals",
+  "/purchases": "Purchases",
+  "/expenses": "Expenses",
+  "/inventory": "Inventory",
+  "/products": "Products & pricing",
+  "/pricing": "Pricing",
+  "/reports": "Reports",
+  "/orders": "Orders",
+  "/crm": "CRM",
+  "/business-plan": "Business plan",
+  "/audit": "Audit log",
+  "/team": "Team",
+  "/assistant": "Assistant",
 };
 
-export default function MobileTopbar() {
-  const navigate = useNavigate();
+export default function MobileTopbar({ onMenu }) {
   const location = useLocation();
-  const isDeep = location.pathname.endsWith("/new");
-  const base = location.pathname.replace(/\/new$/, "");
-  const title = TITLES[base] || TITLES[location.pathname] || "Vicvian";
-
-  const goBack = () => {
-    if (isDeep) {
-      navigate(base || "/", { replace: true });
-    } else if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate("/");
-    }
-  };
+  const title = TITLES[location.pathname.replace(/\/new$/, "")] || "Vicvian IMS";
 
   return (
-    <div className="md:hidden sticky top-0 z-30 bg-[#1A1F2E] text-white flex items-center gap-3 px-3 py-3"
-      style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.75rem)" }}>
-      {isDeep && (
-        <button onClick={goBack} aria-label="Back"
-          className="flex items-center justify-center w-8 h-8 -ml-1 rounded-lg hover:bg-white/10 transition-colors">
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-      )}
-      <h1 className="font-bold flex-1 truncate">{isDeep ? `New ${title}` : "Vicvian IMS"}</h1>
-    </div>
+    <header
+      className="md:hidden sticky top-0 z-20 flex items-center justify-between gap-3 px-3 py-2.5 bg-card border-b border-border"
+      style={{ paddingTop: "calc(env(safe-area-inset-top) + 0.6rem)" }}
+    >
+      <button onClick={onMenu} aria-label="Open menu" className="icon-btn">
+        <Menu className="w-5 h-5" />
+      </button>
+      <strong className="text-sm font-semibold text-foreground truncate">{title}</strong>
+      <span className="w-8" aria-hidden="true" />
+    </header>
   );
 }

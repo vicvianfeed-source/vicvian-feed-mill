@@ -12,8 +12,17 @@ module.exports = {
   		colors: {
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
+  			pond: {
+  				DEFAULT: 'var(--pond)',
+  				2: 'var(--pond-2)',
+  				soft: 'var(--pond-soft)'
+  			},
+  			grain: {
+  				DEFAULT: 'var(--grain)',
+  				soft: 'var(--grain-soft)'
+  			},
   			card: {
-  				DEFAULT: 'hsl(var(--card))',
+  				DEFAULT: 'hsl(var(--card-token))',
   				foreground: 'hsl(var(--card-foreground))'
   			},
   			popover: {
@@ -29,7 +38,7 @@ module.exports = {
   				foreground: 'hsl(var(--secondary-foreground))'
   			},
   			muted: {
-  				DEFAULT: 'hsl(var(--muted))',
+  				DEFAULT: 'hsl(var(--muted-token))',
   				foreground: 'hsl(var(--muted-foreground))'
   			},
   			accent: {
@@ -40,6 +49,9 @@ module.exports = {
   				DEFAULT: 'hsl(var(--destructive))',
   				foreground: 'hsl(var(--destructive-foreground))'
   			},
+  			success: 'var(--success)',
+  			warning: 'var(--warning)',
+  			info: 'var(--info)',
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
@@ -69,20 +81,12 @@ module.exports = {
   		},
   		keyframes: {
   			'accordion-down': {
-  				from: {
-  					height: '0'
-  				},
-  				to: {
-  					height: 'var(--radix-accordion-content-height)'
-  				}
+  				from: { height: '0' },
+  				to: { height: 'var(--radix-accordion-content-height)' }
   			},
   			'accordion-up': {
-  				from: {
-  					height: 'var(--radix-accordion-content-height)'
-  				},
-  				to: {
-  					height: '0'
-  				}
+  				from: { height: 'var(--radix-accordion-content-height)' },
+  				to: { height: '0' }
   			}
   		},
   		animation: {
